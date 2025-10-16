@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CrumbCraft</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header id="header">
+      <div class="header-content">
+        <img src="../icons/icon32.png" alt="CrumbCraft" class="logo">
+        <div class="header-info">
+          <h1>CrumbCraft</h1>
+          <p id="current-domain" class="domain">Loading...</p>
+        </div>
+        <div class="header-actions">
+          <button id="theme-toggle" class="icon-btn" title="Toggle theme">
+            🌙
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Action Bar -->
+    <div id="action-bar">
+      <button id="add-cookie-btn" class="action-btn primary">
+        ➕ Add Cookie
+      </button>
+      <button id="import-btn" class="action-btn">
+        📥 Import
+      </button>
+      <button id="export-btn" class="action-btn">
+        📤 Export
+      </button>
+      <button id="delete-all-btn" class="action-btn danger">
+        🗑️ Delete All
+      </button>
+    </div>
+
+    <!-- Cookie List -->
+    <div id="cookie-list-container">
+      <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <p>Loading cookies...</p>
+      </div>
+      
+      <div id="no-cookies" class="empty-state" style="display: none;">
+        <div class="empty-icon">🍪</div>
+        <h3>No cookies found</h3>
+        <p>This page doesn't have any cookies yet.</p>
+        <button id="add-first-cookie" class="action-btn primary">Add First Cookie</button>
+      </div>
+
+      <div id="cookie-list" class="cookie-list"></div>
+    </div>
+
+    <!-- Add/Edit Cookie Modal -->
+    <div id="cookie-modal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modal-title">Add Cookie</h2>
+          <button id="close-modal" class="close-btn">×</button>
+        </div>
+        
+        <form id="cookie-form" class="cookie-form">
+          <div class="form-group">
+            <label for="cookie-name">Name *</label>
+            <input type="text" id="cookie-name" name="name" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="cookie-value">Value</label>
+            <textarea id="cookie-value" name="value" rows="3"></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label for="cookie-domain">Domain</label>
+            <input type="text" id="cookie-domain" name="domain" placeholder="auto-detect">
+          </div>
+          
+          <div class="form-group">
+            <label for="cookie-path">Path</label>
+            <input type="text" id="cookie-path" name="path" value="/">
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cookie-expires">Expires</label>
+              <input type="datetime-local" id="cookie-expires" name="expires">
+            </div>
+          </div>
+          
+          <div class="form-checkboxes">
+            <label class="checkbox-label">
+              <input type="checkbox" id="cookie-secure" name="secure">
+              <span>Secure (HTTPS only)</span>
+            </label>
+            
+            <label class="checkbox-label">
+              <input type="checkbox" id="cookie-httponly" name="httpOnly">
+              <span>HttpOnly (JS inaccessible)</span>
+            </label>
+          </div>
+          
+          <div class="form-group">
+            <label for="cookie-samesite">SameSite</label>
+            <select id="cookie-samesite" name="sameSite">
+              <option value="lax">Lax</option>
+              <option value="strict">Strict</option>
+              <option value="none">None</option>
+            </select>
+          </div>
+          
+          <div class="modal-actions">
+            <button type="button" id="cancel-btn" class="action-btn">Cancel</button>
+            <button type="submit" id="save-btn" class="action-btn primary">Save Cookie</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Import/Export Modal -->
+    <div id="import-export-modal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="ie-modal-title">Import Cookies</h2>
+          <button id="close-ie-modal" class="close-btn">×</button>
+        </div>
+        
+        <div id="import-section" class="section">
+          <div class="form-group">
+            <label for="import-format">Format</label>
+            <select id="import-format">
+              <option value="json">JSON</option>
+              <option value="netscape">Netscape</option>
+              <option value="headerstring">Header String</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="import-data">Cookie Data</label>
+            <textarea id="import-data" rows="8" placeholder="Paste your cookie data here..."></textarea>
+          </div>
+          
+          <div class="modal-actions">
+            <button type="button" id="cancel-import" class="action-btn">Cancel</button>
+            <button type="button" id="do-import" class="action-btn primary">Import</button>
+          </div>
+        </div>
+        
+        <div id="export-section" class="section" style="display: none;">
+          <div class="form-group">
+            <label for="export-format">Format</label>
+            <select id="export-format">
+              <option value="json">JSON</option>
+              <option value="netscape">Netscape</option>
+              <option value="headerstring">Header String</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="export-data">Exported Data</label>
+            <textarea id="export-data" rows="8" readonly></textarea>
+          </div>
+          
+          <div class="modal-actions">
+            <button type="button" id="close-export" class="action-btn">Close</button>
+            <button type="button" id="copy-export" class="action-btn primary">Copy to Clipboard</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
